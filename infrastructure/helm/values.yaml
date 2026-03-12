@@ -1,0 +1,71 @@
+global:
+  imageRegistry: registry.digitalocean.com/transly
+  imagePullSecrets:
+    - name: do-registry-credentials
+
+backend:
+  replicaCount: 2
+  image:
+    repository: registry.digitalocean.com/transly/backend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 3001
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: registry.digitalocean.com/transly/frontend
+    tag: latest
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: transly.app
+      service: frontend
+      port: 3000
+    - host: api.transly.app
+      service: backend
+      port: 3001
+  tls:
+    - secretName: transly-app-tls
+      hosts:
+        - transly.app
+    - secretName: transly-api-tls
+      hosts:
+        - api.transly.app
+
+namespace: transly

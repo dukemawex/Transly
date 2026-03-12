@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: transly-backend
+  namespace: transly
+  labels:
+    app: transly-backend
+    app.kubernetes.io/name: transly-backend
+    app.kubernetes.io/part-of: transly
+spec:
+  type: ClusterIP
+  selector:
+    app: transly-backend
+  ports:
+    - name: http
+      port: 3001
+      targetPort: 3001
+      protocol: TCP

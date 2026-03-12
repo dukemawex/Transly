@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: transly-backend
+  namespace: transly
+  labels:
+    app: transly-backend
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: transly-backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

@@ -1,0 +1,63 @@
+version: '3.9'
+
+# Development overrides — merge on top of docker-compose.yml:
+#   docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: transly-backend-dev
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-transly}:${POSTGRES_PASSWORD:-devpassword}@postgres:5432/${POSTGRES_DB:-transly}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-devpassword}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-change-in-production}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-jwt-refresh-secret-change-in-production}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-15m}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-7d}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+      FRONTEND_URL: http://localhost:3000
+    volumes:
+      # Hot-reload: mount source, exclude node_modules
+      - ./apps/backend/src:/app/src:delegated
+      - ./apps/backend/test:/app/test:delegated
+      - /app/node_modules
+    command: npm run start:dev
+    ports:
+      - "3001:3001"
+      - "9229:9229"   # Node.js debugger port
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: transly-frontend-dev
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-pk_test_placeholder}
+      WATCHPACK_POLLING: "true"   # Needed inside Docker on some hosts
+    volumes:
+      # Hot-reload: mount source, exclude .next and node_modules
+      - ./apps/frontend/src:/app/src:delegated
+      - ./apps/frontend/public:/app/public:delegated
+      - /app/.next
+      - /app/node_modules
+    command: npm run dev
+    ports:
+      - "3000:3000"

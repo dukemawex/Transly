@@ -1,0 +1,15 @@
+apiVersion: v2
+name: transly
+description: Transly — Translation SaaS Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - translation
+  - saas
+  - localization
+home: https://transly.app
+maintainers:
+  - name: Transly Engineering
+    email: engineering@transly.app
+dependencies: []

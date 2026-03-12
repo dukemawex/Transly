@@ -1,0 +1,16 @@
+# Copy this file to terraform.tfvars and fill in your values.
+# NEVER commit terraform.tfvars to version control.
+
+do_token              = "your_digitalocean_personal_access_token"
+region                = "nyc3"
+cluster_name          = "transly-k8s-prod"
+node_count            = 3
+node_size             = "s-2vcpu-4gb"
+postgres_cluster_name = "transly-postgres-prod"
+postgres_node_count   = 2
+postgres_size         = "db-s-2vcpu-4gb"
+redis_cluster_name    = "transly-redis-prod"
+redis_node_count      = 1
+redis_size            = "db-s-1vcpu-2gb"
+spaces_bucket_name    = "transly-files"
+domain_name           = "transly.app"

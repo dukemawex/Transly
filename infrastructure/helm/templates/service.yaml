@@ -1,0 +1,18 @@
+{{- range $app, $cfg := dict "backend" .Values.backend "frontend" .Values.frontend }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transly-{{ $app }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app: transly-{{ $app }}
+spec:
+  type: {{ $cfg.service.type }}
+  selector:
+    app: transly-{{ $app }}
+  ports:
+    - port: {{ $cfg.service.port }}
+      targetPort: {{ $cfg.service.port }}
+      protocol: TCP
+{{- end }}

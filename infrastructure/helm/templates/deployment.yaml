@@ -1,0 +1,41 @@
+{{- range $app, $cfg := dict "backend" .Values.backend "frontend" .Values.frontend }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transly-{{ $app }}
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app: transly-{{ $app }}
+    {{- include "transly.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $cfg.replicaCount }}
+  selector:
+    matchLabels:
+      app: transly-{{ $app }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: transly-{{ $app }}
+    spec:
+      imagePullSecrets:
+        {{- toYaml $.Values.global.imagePullSecrets | nindent 8 }}
+      containers:
+        - name: {{ $app }}
+          image: "{{ $cfg.image.repository }}:{{ $cfg.image.tag }}"
+          imagePullPolicy: {{ $cfg.image.pullPolicy }}
+          ports:
+            - containerPort: {{ $cfg.service.port }}
+          envFrom:
+            - configMapRef:
+                name: transly-config
+            - secretRef:
+                name: transly-secrets
+          resources:
+            {{- toYaml $cfg.resources | nindent 12 }}
+{{- end }}
