@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: transly
+  labels:
+    app.kubernetes.io/name: transly
+    app.kubernetes.io/managed-by: helm
+    environment: production
