@@ -49,7 +49,7 @@ export class NotificationsService {
     firstName: string,
     verificationToken: string,
   ): Promise<void> {
-    const appUrl = 'https://app.transly.io';
+    const appUrl = this.configService.get<string>('app.url', 'https://app.transly.io');
     const verifyUrl = `${appUrl}/verify-email?token=${verificationToken}`;
 
     await this.sendEmail({
